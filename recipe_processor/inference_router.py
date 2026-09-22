@@ -123,7 +123,7 @@ class InferenceRouter:
     def _call_gemini(cls, api_key: str, system_prompt: str, user_prompt: str) -> Optional[str]:
         """Execute request against Google Gemini API with response_mime_type=application/json."""
         combined_prompt = f"{system_prompt}\n\n{user_prompt}"
-        for model in ("gemini-2.0-flash", "gemini-1.5-flash"):
+        for model in ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-3.1-flash-lite"):
             endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
             payload = json.dumps({
                 "contents": [{"parts": [{"text": combined_prompt}]}],

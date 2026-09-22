@@ -1,4 +1,4 @@
-﻿# ── Grams Recipe App — Dockerfile ─────────────────────────────
+# ── Grams Recipe App — Dockerfile ─────────────────────────────
 FROM python:3.11-slim
 
 # System deps needed for psycopg2, playwright, yt-dlp
@@ -13,8 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Install Python dependencies first (layer cache)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN uv pip install --system --no-cache -r requirements.txt
 
 # Install Playwright browser (chromium only — needed for TikTok scraping)
 RUN playwright install chromium --with-deps
