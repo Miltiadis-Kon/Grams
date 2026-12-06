@@ -1,5 +1,5 @@
--- DDL Schema for Grams foods Table in Supabase
--- Run this script in the Supabase SQL Editor to initialize the table.
+-- DDL Schema for Grams foods Table in PostgreSQL
+-- Run this script in psql to initialize the foods table if needed.
 
 CREATE TABLE IF NOT EXISTS public.foods (
     id TEXT PRIMARY KEY,

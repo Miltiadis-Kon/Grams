@@ -89,7 +89,12 @@ def main():
     except KeyboardInterrupt:
         logger.warning("\nSync interrupted by user. Exiting safely.")
     except Exception as e:
-        logger.error("Error during sync: %s", e)
+        from recipe_processor.inference_router import ApiKeyError
+        if isinstance(e, ApiKeyError):
+            logger.error("\n[API ERROR STOP] %s API encountered an error (%s): %s", e.provider, e.status_code, e.message)
+            logger.error("Processing halted due to API error.")
+        else:
+            logger.error("Error during sync: %s", e)
     finally:
         engine.close()
 

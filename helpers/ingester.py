@@ -119,6 +119,9 @@ class TikTokIngester:
                     logger.info("Skipped video %s (already processed recently)", video_id)
                     stats["skipped"] += 1
             except Exception as exc:
+                from recipe_processor.inference_router import ApiKeyError
+                if isinstance(exc, ApiKeyError):
+                    raise
                 logger.error("Error ingesting video %s: %s", video_id, exc)
                 stats["errors"] += 1
 

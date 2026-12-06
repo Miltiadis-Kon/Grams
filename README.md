@@ -1,4 +1,4 @@
-﻿# Grams — Recipe Ingestion & Database Engine
+# Grams — Recipe Ingestion & Database Engine
 
 Grams is a structured, local-first recipe cataloging, nutritional analysis, and meal planning system. It automates scraping TikTok recipe videos, parsing ingredients using Natural Language Processing (NLP), mapping them to a curated PostgreSQL whole foods database (**ANSES CIQUAL dataset**), auto-tagging diets and cooking methods, and exposing a modern Web UI for searching and filtering.
 
@@ -156,8 +156,7 @@ Grams/
 │   ├── query.py                # Read-only search & filter interfaces
 │   └── tagger.py               # Rule-based auto-tagging engine
 ├── scripts/
-│   ├── seed_ciqual_to_postgres.py  # CIQUAL dataset extractor & seeder
-│   └── migrate_from_supabase.py    # One-time Supabase → PostgreSQL data migrator
+│   └── seed_ciqual_to_postgres.py  # CIQUAL dataset extractor & seeder
 ├── data/                       # Downloaded media & datasets (gitignored)
 ├── app.py                      # Flask Web Server entry point
 ├── config.py                   # Centralized configurations & paths

@@ -82,6 +82,9 @@ class RecipePipeline:
         try:
             self._head.handle(context)
         except Exception as e:
+            from recipe_processor.inference_router import ApiKeyError
+            if isinstance(e, ApiKeyError):
+                raise
             logger.error("Error processing recipe '%s': %s", recipe_id, e, exc_info=True)
             return False
             

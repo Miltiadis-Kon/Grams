@@ -2,8 +2,6 @@ import os
 import sys
 import logging
 import time
-from dotenv import load_dotenv
-from supabase import create_client
 
 # Force utf-8 encoding for standard output to prevent logging crashes with Greek characters
 if sys.stdout.encoding.lower() != 'utf-8':
@@ -35,16 +33,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def main():
-    env_path = os.path.join(root_dir, ".env")
-    load_dotenv(env_path)
-    url = os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_KEY")
-    if not url or not key:
-        logger.error("Missing SUPABASE_URL or SUPABASE_KEY")
-        return
-
-    client = create_client(url, key)
-    
     RECIPES_TABLE = getattr(config, "RECIPES_TABLE", "recipes")
     db = RecipeDatabase(RECIPES_TABLE)
     not_added_db = RecipeDatabase("not_added_recipes")
@@ -61,33 +49,20 @@ def main():
     parser.add_argument("--batch-size", type=int, default=0, help="Number of recipes to process. If 0, processes all.")
     args = parser.parse_args()
 
-    logger.info("Fetching recipes to reprocess...")
-    all_recipes = []
-    
+    logger.info("Fetching recipes to reprocess from database...")
+    all_recipes_dict = db.get_all()
+    items = list(all_recipes_dict.items())
     if args.batch_size > 0:
-        res = client.table(RECIPES_TABLE).select("*").order("updated_at", nullsfirst=True).limit(args.batch_size).execute()
-        all_recipes.extend(res.data)
-    else:
-        page_size = 1000
-        offset = 0
-        while True:
-            res = client.table(RECIPES_TABLE).select("*").range(offset, offset + page_size - 1).execute()
-            if not res.data:
-                break
-            all_recipes.extend(res.data)
-            if len(res.data) < page_size:
-                break
-            offset += page_size
+        items = items[:args.batch_size]
 
-    logger.info("Starting reprocessing of %d recipes...", len(all_recipes))
+    logger.info("Starting reprocessing of %d recipes...", len(items))
     reprocessed_count = 0
     
-    for idx, row in enumerate(all_recipes):
+    for idx, (recipe_id, row) in enumerate(items):
         if args.batch_size == 0 and idx > 0 and idx % 30 == 0:
             logger.info("Processed %d recipes. Sleeping for 1 hour to prevent API limits...", idx)
             time.sleep(3600)
             
-        recipe_id = row.get("recipe_id")
         name = row.get("name", "")
         url_str = row.get("url", "")
         description = row.get("description", "")
@@ -100,7 +75,7 @@ def main():
             description=description
         )
         
-        logger.info(f"Reprocessing [{reprocessed_count+1}/{len(all_recipes)}] - '{recipe_id}'...")
+        logger.info(f"Reprocessing [{reprocessed_count+1}/{len(items)}] - '{recipe_id}'...")
         try:
             # We bypass the DeltaCheckHandler by starting at the next handler
             bypass_head.handle(context)

@@ -6,6 +6,7 @@ from helpers.tagger import AutoTagger
 from .base_handler import BaseHandler
 from .context import RecipeContext
 from .llm_parser import translate_description_if_needed, parse_recipe_with_llm, sanitize_ingredients
+from .inference_router import ApiKeyError
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +92,8 @@ class DescriptionParseHandler(BaseHandler):
                     logger.info("LLM identified recipe in description for '%s' with %d ingredients and %d instructions.", context.recipe_id, len(context.ingredients), len(context.instructions))
             else:
                 logger.info("LLM determined description for '%s' is NOT a recipe", context.recipe_id)
+        except ApiKeyError:
+            raise
         except Exception as exc:
             exc_str = str(exc).lower()
             if any(k in exc_str for k in ("429", "402", "rate limit", "credit", "quota", "insufficient")):
@@ -140,6 +143,8 @@ class TranscriptFetchHandler(BaseHandler):
                         transcript_text = transcript_text.strip()
                         context.transcript = transcript_text
                         logger.info("Video sound transcript fetched (%d chars) for '%s'", len(transcript_text), context.recipe_id)
+                except ApiKeyError:
+                    raise
                 except Exception as exc:
                     exc_str = str(exc).lower()
                     if any(k in exc_str for k in ("429", "402", "rate limit", "credit", "quota", "insufficient", "403", "forbidden")):
@@ -184,6 +189,8 @@ class TranscriptParseHandler(BaseHandler):
             else:
                 logger.info("LLM determined transcript for '%s' is NOT a recipe. Routing to not-added.", context.recipe_id)
                 context.description = f"{context.description}\n\n[LLM: not a recipe]"
+        except ApiKeyError:
+            raise
         except Exception as exc:
             exc_str = str(exc).lower()
             if any(k in exc_str for k in ("429", "402", "rate limit", "credit", "quota", "insufficient")):

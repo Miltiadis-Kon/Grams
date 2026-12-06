@@ -54,5 +54,8 @@ def fetch_groq_whisper_transcript(video_url: str) -> str:
             
         if response.status_code == 200:
             return response.json().get("text", "")
+        elif response.status_code in (401, 403, 429):
+            from recipe_processor.inference_router import ApiKeyError
+            raise ApiKeyError("Groq Whisper", response.status_code, response.text)
         else:
             raise RuntimeError(f"Groq Whisper API returned error {response.status_code}: {response.text}")

@@ -1,7 +1,7 @@
 """
 PostgreSQL-backed database engine for recipe records.
 
-Drop-in replacement for the Supabase RecipeDatabase.
+Primary database engine for recipe records with local SQLite fallback.
 Requires DATABASE_URL or individual PG_* environment variables.
 """
 
@@ -36,7 +36,7 @@ def _get_connection():
         port=int(os.environ.get("PG_PORT", 5432)),
         dbname=os.environ.get("PG_DB", "grams"),
         user=os.environ.get("PG_USER", "grams"),
-        password=os.environ.get("PG_PASSWORD", "grams"),
+        password=os.environ.get("PG_PASSWORD", ""),
     )
 
 

@@ -82,10 +82,6 @@ def match_table(table_identifier: str) -> None:
 
 
 def main():
-    if not os.environ.get("SUPABASE_URL") or not os.environ.get("SUPABASE_KEY"):
-        logger.error("SUPABASE_URL and SUPABASE_KEY environment variables are not set. Please set them in your environment or .env file.")
-        sys.exit(1)
-
     logger.info("Starting ingredient matching migration...")
     # Update main recipes
     match_table(config.RECIPES_TABLE if hasattr(config, "RECIPES_TABLE") else "recipes")
